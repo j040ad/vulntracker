@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-2 fw-bold text-info">{{ stats.tools }}</div>
+      <div class="text-muted small">Tracked Tools</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-2 fw-bold text-warning">{{ stats.cves }}</div>
+      <div class="text-muted small">Total CVEs</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-2 fw-bold text-danger">{{ stats.critical }}</div>
+      <div class="text-muted small">Critical</div>
+    </div>
+  </div>
+  <div class="col-6 col-md-3">
+    <div class="card text-center p-3">
+      <div class="fs-2 fw-bold" style="color:#f97316;">{{ stats.high }}</div>
+      <div class="text-muted small">High</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Track a Tool</div>
+      <div class="card-body">
+        <form method="POST" action="/add">
+          <div class="input-group">
+            <input type="text" name="name" class="form-control" placeholder="e.g. nmap, openssl...">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-plus-lg"></i> Add</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-3">
+      <div class="card-header">Tracked Tools</div>
+      <ul class="list-group list-group-flush">
+        {% for tool in tools %}
+        <li class="list-group-item d-flex justify-content-between align-items-center"
+            style="background:#161b22; border-color:#30363d; color:#c9d1d9;">
+          <a href="/tool/{{ tool.id }}">{{ tool.name }}</a>
+          <div>
+            <span class="badge bg-secondary">{{ tool.cves | length }}</span>
+            <form method="POST" action="/delete/{{ tool.id }}" class="d-inline"
+                  onsubmit="return confirm('Remove {{ tool.name }}?')">
+              <button class="btn btn-sm btn-link text-danger p-0 ms-2">
+                <i class="bi bi-trash"></i>
+              </button>
+            </form>
+          </div>
+        </li>
+        {% else %}
+        <li class="list-group-item" style="background:#161b22; border-color:#30363d; color:#8b949e;">
+          No tools tracked yet.
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">Recent CVEs</div>
+      <div class="table-responsive">
+        <table class="table table-dark table-hover mb-0">
+          <thead><tr><th>CVE</th><th>Tool</th><th>Severity</th><th>CVSS</th><th>Published</th></tr></thead>
+          <tbody>
+            {% for cve in recent_cves %}
+            <tr>
+              <td><a href="{{ cve.url }}" target="_blank">{{ cve.cve_id }}</a></td>
+              <td>{{ cve.tool.name }}</td>
+              <td>
+                <span class="badge badge-{{ cve.severity | lower }}">{{ cve.severity }}</span>
+              </td>
+              <td>{{ cve.cvss_score or '—' }}</td>
+              <td>{{ cve.published }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" class="text-muted text-center">No CVEs yet. Add a tool to start.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
